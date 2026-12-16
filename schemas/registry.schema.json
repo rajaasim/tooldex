@@ -1,0 +1,272 @@
+{
+  "$defs": {
+    "domain": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "intents": {
+          "$ref": "#/$defs/strList"
+        },
+        "summary": {
+          "minLength": 10,
+          "type": "string"
+        },
+        "title": {
+          "minLength": 2,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "intents"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "intent": {
+          "minLength": 10,
+          "type": "string"
+        },
+        "title": {
+          "minLength": 3,
+          "type": "string"
+        },
+        "tools": {
+          "$ref": "#/$defs/strList",
+          "description": "Tool ids used, in pipeline order."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "intent",
+        "tools"
+      ],
+      "type": "object"
+    },
+    "strList": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "tool": {
+      "additionalProperties": false,
+      "properties": {
+        "alternatives": {
+          "description": "Tool ids in this registry, or plain names when not yet listed. Say when to pick the other one in summary/intents where it matters.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "constraints": {
+          "additionalProperties": false,
+          "properties": {
+            "gpu": {
+              "enum": [
+                "none",
+                "optional",
+                "required"
+              ]
+            },
+            "headless": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "network": {
+              "enum": [
+                "none",
+                "optional",
+                "required"
+              ]
+            },
+            "notes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "platforms": {
+              "$ref": "#/$defs/strList"
+            }
+          },
+          "required": [
+            "headless",
+            "gpu",
+            "network",
+            "platforms",
+            "notes"
+          ],
+          "type": "object"
+        },
+        "domain": {
+          "$ref": "#/$defs/id"
+        },
+        "gotchas": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "inputs": {
+          "$ref": "#/$defs/strList"
+        },
+        "install": {
+          "description": "Exact install command or package name. Use 'none (\u2026)' when nothing is installed.",
+          "minLength": 2,
+          "type": "string"
+        },
+        "intents": {
+          "$ref": "#/$defs/strList",
+          "description": "Jobs this tool is the right reach for, phrased as the agent's goal, not the tool's feature list."
+        },
+        "interface": {
+          "items": {
+            "enum": [
+              "cli",
+              "library",
+              "browser",
+              "mcp",
+              "api",
+              "desktop-app",
+              "service"
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "last_checked": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string"
+        },
+        "license": {
+          "minLength": 2,
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "outputs": {
+          "$ref": "#/$defs/strList"
+        },
+        "summary": {
+          "minLength": 10,
+          "type": "string"
+        },
+        "url": {
+          "pattern": "^https://",
+          "type": "string"
+        },
+        "usage": {
+          "description": "One exact, runnable example: a command line or minimal code.",
+          "minLength": 2,
+          "type": "string"
+        },
+        "verification": {
+          "$ref": "#/$defs/strList",
+          "description": "How the agent checks the output actually worked, beyond exit code 0."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "domain",
+        "summary",
+        "intents",
+        "interface",
+        "inputs",
+        "outputs",
+        "install",
+        "usage",
+        "url",
+        "license",
+        "constraints",
+        "alternatives",
+        "verification",
+        "last_checked"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/rajaasim/tooldex/blob/main/schemas/registry.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Single source of truth. domains/*.md and ROUTER.md are generated from registry.json by scripts/build.py; do not edit them by hand.",
+  "properties": {
+    "description": {
+      "minLength": 20,
+      "type": "string"
+    },
+    "domains": {
+      "items": {
+        "$ref": "#/$defs/domain"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "name": {
+      "const": "tooldex"
+    },
+    "recipes": {
+      "items": {
+        "$ref": "#/$defs/recipe"
+      },
+      "type": "array"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/tool"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "updated": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "description",
+    "updated",
+    "domains",
+    "tools",
+    "recipes"
+  ],
+  "title": "Tooldex registry",
+  "type": "object"
+}
