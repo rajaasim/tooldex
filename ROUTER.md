@@ -14,7 +14,7 @@ Machine-readable everything: `registry.json`. Multi-tool jobs: `recipes/`.
 | transcribe speech; text to speech; convert/trim/mix audio; generate sound effects or music | `domains/audio-speech.md` |
 | extract frames from video; encode/transcode/mux video; detect/track objects in images; compare images visually | `domains/video-vision.md` |
 | drive a real browser; scrape or extract web data; call an HTTP API; screenshot or PDF a page | `domains/browser-web.md` |
-| let an agent operate a desktop or native app; control a browser with an AI agent (not just selectors); screenshot/inspect the screen for an agent; automate keyboard/mouse/window actions; voice-control a computer | `domains/computer-use.md` |
+| let an agent operate a desktop or native app; control a browser with an AI agent (not just selectors); screenshot/inspect the screen for an agent; automate keyboard/mouse/window actions; voice-control a computer; let an agent operate an Android phone or its apps | `domains/computer-use.md` |
 | query CSV/Parquet/JSON with SQL; reshape JSON/YAML in a pipeline; read/write spreadsheets; convert geospatial files | `domains/data.md` |
 | extract text/tables from PDF; OCR a scan; convert Markdown/DOCX/HTML/EPUB; generate a PDF/report | `domains/documents.md` |
 | search a codebase; lint/format/typecheck; run tests; build or package an app | `domains/code-dev.md` |

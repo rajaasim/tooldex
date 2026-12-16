@@ -1,16 +1,18 @@
 <!-- GENERATED from registry.json by scripts/build.py — do not edit by hand. -->
 
-# Computer Use & Desktop Control
+# Computer Use, Desktop & Phone Control
 
-Agents and libraries that see and operate a real desktop, browser, screen, keyboard, mouse, or voice interface.
+Agents and libraries that see and operate a real desktop, browser, screen, keyboard, mouse, voice interface, or Android phone.
 
-**Intents:** let an agent operate a desktop or native app; control a browser with an AI agent (not just selectors); screenshot/inspect the screen for an agent; automate keyboard/mouse/window actions; voice-control a computer
+**Intents:** let an agent operate a desktop or native app; control a browser with an AI agent (not just selectors); screenshot/inspect the screen for an agent; automate keyboard/mouse/window actions; voice-control a computer; let an agent operate an Android phone or its apps
 
 | Tool | In → out | Interface |
 |---|---|---|
 | Agent S (`agent-s`) | task text, screenshot → mouse/keyboard actions | library |
 | agent-browser (`agent-browser`) | shell commands, element refs like @e1 → accessibility snapshot text, screenshot, page state | cli, mcp |
 | agent-desktop (`agent-desktop`) | app name, element refs → JSON accessibility snapshot, click/type actions, screenshot on request | cli, mcp, library |
+| Agent-VScreen (`agent-vscreen`) | agent task/steps, app name or package → background app actions, accessibility + OCR screen perception, screenshots/frames, task timeline | cli, mcp, api |
+| AndroidCtl (`androidctl`) | paired Android phone (Shizuku running), element refs from snapshot → compact screen snapshot, click/type/scroll actions, screenshots, files to/from phone | cli |
 | Appium (`appium`) | capabilities, locators/actions → app actions, screenshots, element state | service, cli |
 | AutoHotkey (`autohotkey`) | .ahk script → hotkey actions, window/mouse/keyboard events | cli, desktop-app |
 | Browser Use (`browser-use`) | task text, model API key → completed web task, extracted data, action history | library, cli |
@@ -28,6 +30,7 @@ Agents and libraries that see and operate a real desktop, browser, screen, keybo
 | PyAutoGUI (`pyautogui`) | coordinates, image file, key names → mouse/keyboard events, screenshot PNG | library |
 | pywinauto (`pywinauto`) | window/control selectors → control actions, control text/state | library |
 | Serenade (`serenade`) | voice commands → editor actions, dictated code | desktop-app |
+| Shizuku (`shizuku`) | ADB/wireless-debugging or root start, per-app authorization → system API access for authorized apps, rish shell in terminal apps | service, library |
 | SikuliX (`sikulix`) | target image PNG, script → click/type actions, match score | cli, library, desktop-app |
 | Skyvern (`skyvern`) | workflow definition, starting URL → completed workflow, run recording/logs | service, library, cli |
 | Stagehand (`stagehand`) | URL + code + natural-language step → page actions, structured extracted data | library, cli |
@@ -86,6 +89,42 @@ Vercel Labs computer-use CLI: operate desktop apps through the OS accessibility 
 - **Verify:** snapshot again after acting and confirm element state; screenshot when layout/visual state matters, tree cannot see it
 - **License:** Apache-2.0 · **Docs:** https://github.com/vercel-labs/agent-desktop · checked 2026-12-17
 
+### Agent-VScreen (`agent-vscreen`)
+
+Background virtual second screen on an Android phone for AI agents: apps open and are driven on an invisible display while the user keeps using the main screen, with a floating window to watch, take over, or stop. Model-agnostic; agents connect over vscreen CLI, MCP, or HTTP, locally or privately via Tailscale.
+
+- **Reach for it when:** let an agent use phone apps without taking over the user's screen; drive Android apps in the background from phone, computer, or cloud agent; phone automation with human takeover and per-agent permissions
+- **Interface:** cli, mcp, api
+- **In → out:** agent task/steps, app name or package → background app actions, accessibility + OCR screen perception, screenshots/frames, task timeline
+- **Install:** `Install the APK from kilolonion/agent-vscreen GitHub releases, open it, grant Shizuku (or root), tap Turn it on, then Connect > Connect a new agent and copy the message for your agent`
+- **Usage:** `vscreen launch <app name|package>  # then vscreen act "step; step" and vscreen look to verify`
+- **Constraints:** headless yes · GPU none · network optional · android
+  - Android 11+ arm64 (Android 14+ recommended); privileges via Shizuku/compatible fork or root; also needs overlay, notifications, read-only accessibility and battery exemption.
+  - Local mode listens on 127.0.0.1:18765 only; remote use goes through built-in Tailscale/Headscale, SSH, or experimental public MCP (off by default, OAuth, auto-closes).
+  - No model runs on the phone; the connected agent supplies the intelligence. Per-agent tokens and permission levels; payments/high-risk actions need biometric/PIN confirmation.
+- **Gotchas:** Restart Shizuku/provider after each reboot; OEM ROMs (Xiaomi/Honor/OPPO/vivo) also need auto-start and background-activity allowances or the service gets killed.; Agent tokens grant phone control: keep them private, prefer expiring tokens or the 10-minute onboarding code, never expose the local port publicly.; Young, fast-moving project (2.x beta line on main); verify the APK signing certificate against the digest in the README before installing.
+- **Alternatives:** androidctl, appium, shizuku
+- **Verify:** vscreen look/frames after acting and confirm the background screen state; check task recap/timeline and the floating window; user can long-press it to take over
+- **License:** MIT (bundled PaddleOCR models Apache-2.0; optional icon-detector model AGPL-3.0, consent-gated) · **Docs:** https://github.com/kilolonion/agent-vscreen · checked 2026-12-17
+
+### AndroidCtl (`androidctl`)
+
+Playwright-like CLI for AI agents to operate apps on a real Android phone or emulator through Shizuku: compact screen snapshots with element refs, click/fill/check/scroll, screenshots, notifications, clipboard, shell scripts and file transfer. No root and no ADB for daily use after one-time pairing.
+
+- **Reach for it when:** let an agent operate apps on the user's Android phone; read a phone screen as compact lines and act on elements; automate phone tasks from a computer agent over the network
+- **Interface:** cli
+- **In → out:** paired Android phone (Shizuku running), element refs from snapshot → compact screen snapshot, click/type/scroll actions, screenshots, files to/from phone
+- **Install:** `pip install androidctl && androidctl apk --out androidctl.apk  # install the APK on the phone, keep CLI and app versions matched`
+- **Usage:** `androidctl session open && androidctl snapshot  # then: androidctl click REF; androidctl wait --role text --name "Expected heading"`
+- **Constraints:** headless no · GPU none · network required · android, linux, macos, windows
+  - Phone: Android 14+ on arm64-v8a or x86_64, main user; Shizuku started via ADB or wireless debugging, root mode not supported.
+  - Computer: Python 3.12+; needs a network route to the phone (LAN/Tailscale) or the ADB route; pair once with the code shown in the app, on a trusted network.
+  - One session per device at a time; optional Chromium page access needs its accessibility service enabled.
+- **Gotchas:** After phone reboot, restart Shizuku and turn Gateway on again before pairing/session works.; First pairing trusts the certificate the phone presents; pair on a network you trust and keep the gateway off public networks.; Stop the daemon (androidctl daemon stop) before upgrading the pip package; CLI/app version mismatch breaks sessions.
+- **Alternatives:** agent-vscreen, appium, shizuku
+- **Verify:** snapshot again after acting and confirm the expected element/heading (wait --role text), not just a done status; screenshot when visual layout matters; uncertain actions report UNKNOWN and are never resent automatically
+- **License:** GPL-3.0-or-later · **Docs:** https://github.com/Azure99/androidctl · checked 2026-12-17
+
 ### Appium (`appium`)
 
 Cross-platform app automation over W3C WebDriver: Android, iOS, Windows and macOS apps.
@@ -98,7 +137,7 @@ Cross-platform app automation over W3C WebDriver: Android, iOS, Windows and macO
 - **Constraints:** headless yes · GPU none · network optional · linux, macos, windows
   - Each platform needs its driver + SDK/emulator setup.
 - **Gotchas:** Driver/SDK version mismatch is the common failure; pin versions.
-- **Alternatives:** flaui, pywinauto, playwright
+- **Alternatives:** flaui, pywinauto, playwright, androidctl, agent-vscreen
 - **Verify:** assert element text/state after action; capture screenshot on failure
 - **License:** Apache-2.0 · **Docs:** https://github.com/appium/appium · checked 2026-12-17
 
@@ -359,6 +398,24 @@ Natural-language voice coding: semantic edit commands across editors and web app
 - **Alternatives:** talon-voice, nerd-dictation
 - **Verify:** speak a command in a scratch file and check the edit
 - **License:** Apache-2.0 · **Docs:** https://github.com/serenadeai/serenade · checked 2026-12-17
+
+### Shizuku (`shizuku`)
+
+Privilege bridge on Android: a service started via ADB (wireless debugging) or root lets authorized normal apps call system APIs with ADB/root privileges through Binder, without rooting the phone. It is the permission layer other phone-control tools build on; by itself it does not drive apps.
+
+- **Reach for it when:** give an Android app ADB-level system API access without root; enable phone-control tools that require Shizuku; run privileged Android operations from a normal app or terminal (rish)
+- **Interface:** service, library
+- **In → out:** ADB/wireless-debugging or root start, per-app authorization → system API access for authorized apps, rish shell in terminal apps
+- **Install:** `Install the Shizuku app from Google Play or the RikkaApps/Shizuku GitHub release, then start it via wireless debugging (Android 11+), computer ADB, or root`
+- **Usage:** `Open Shizuku, tap Start via Wireless debugging and pair once; then authorize the requesting app in Shizuku when it asks`
+- **Constraints:** headless no · GPU none · network optional · android
+  - Android 7.0+; wireless-debugging start needs Android 11+ and Wi-Fi for pairing; older Android needs computer ADB or root.
+  - Non-root start does not survive reboot: restart Shizuku after each reboot (root/Sui can auto-start).
+  - ADB-mode privileges are the shell (uid 2000) set, not full root; check uid/permissions before calling an API.
+- **Gotchas:** Only apps built on the Shizuku API can use it; authorizing an app grants it shell-level power, so authorize only apps you trust.; Hidden-API limits on Android 9+ still apply to client apps; some OEM ROMs kill the service in background.
+- **Alternatives:** androidctl, agent-vscreen, appium
+- **Verify:** Shizuku home screen shows the service running (adb or root) and the target app under Authorized applications; the dependent tool (e.g. AndroidCtl Gateway or Agent-VScreen Grant) reports executor/permission attached
+- **License:** Apache-2.0 (launcher icon and Shizuku name/package use restricted) · **Docs:** https://github.com/RikkaApps/Shizuku · checked 2026-12-17
 
 ### SikuliX (`sikulix`)
 

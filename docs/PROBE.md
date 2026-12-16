@@ -77,3 +77,25 @@ checks, without installing anything into the shared box:
 Not probed: actually driving a desktop (the VPS is headless; macOS/Windows
 tools cannot run there), GUI behaviour, and model quality. Entries mark
 permission and supervision requirements instead.
+
+## 2026-12-17 — phone-control batch probe (Ubuntu 24.04 VPS)
+
+Method: repository metadata and README/reference docs via GitHub API on the
+VPS, plus PyPI package check, without installing anything into the shared box:
+
+- **Repos verified:** RikkaApps/Shizuku (Apache-2.0, latest release v13.6.0
+  APK asset, not archived), Azure99/androidctl (GPL-3.0, README install/
+  pairing/commands read verbatim), kilolonion/agent-vscreen (MIT, latest
+  stable v2.0.5 APK + SHA256SUMS assets, not archived; `vscreen` command
+  names read from docs/REFERENCE.md).
+- **pip / PyPI:** androidctl 0.5.0 exists (requires Python >=3.12; PyPI
+  license field empty, license taken from the repo: GPL-3.0-or-later).
+- **Requirements read from docs:** Shizuku Android 7.0+ (wireless-debugging
+  start Android 11+); AndroidCtl phone Android 14+ with Shizuku via ADB/
+  wireless debugging, root mode unsupported; Agent-VScreen Android 11+ arm64
+  via Shizuku/fork or root, local listener 127.0.0.1:18765, Tailscale for
+  private remote.
+
+Not probed: actually driving a phone (no Android device on the VPS; Shizuku
+pairing, gateway sessions and the virtual display need the user's phone).
+Entries state pairing, reboot-restart and token-safety requirements instead.

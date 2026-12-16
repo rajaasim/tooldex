@@ -72,14 +72,15 @@
     },
     {
       "id": "computer-use",
-      "title": "Computer Use & Desktop Control",
-      "summary": "Agents and libraries that see and operate a real desktop, browser, screen, keyboard, mouse, or voice interface.",
+      "title": "Computer Use, Desktop & Phone Control",
+      "summary": "Agents and libraries that see and operate a real desktop, browser, screen, keyboard, mouse, voice interface, or Android phone.",
       "intents": [
         "let an agent operate a desktop or native app",
         "control a browser with an AI agent (not just selectors)",
         "screenshot/inspect the screen for an agent",
         "automate keyboard/mouse/window actions",
-        "voice-control a computer"
+        "voice-control a computer",
+        "let an agent operate an Android phone or its apps"
       ]
     },
     {
@@ -10468,7 +10469,9 @@
       "alternatives": [
         "flaui",
         "pywinauto",
-        "playwright"
+        "playwright",
+        "androidctl",
+        "agent-vscreen"
       ],
       "verification": [
         "assert element text/state after action; capture screenshot on failure"
@@ -10480,6 +10483,201 @@
         "mobile",
         "webdriver",
         "testing"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "shizuku",
+      "name": "Shizuku",
+      "domain": "computer-use",
+      "summary": "Privilege bridge on Android: a service started via ADB (wireless debugging) or root lets authorized normal apps call system APIs with ADB/root privileges through Binder, without rooting the phone. It is the permission layer other phone-control tools build on; by itself it does not drive apps.",
+      "intents": [
+        "give an Android app ADB-level system API access without root",
+        "enable phone-control tools that require Shizuku",
+        "run privileged Android operations from a normal app or terminal (rish)"
+      ],
+      "interface": [
+        "service",
+        "library"
+      ],
+      "inputs": [
+        "ADB/wireless-debugging or root start",
+        "per-app authorization"
+      ],
+      "outputs": [
+        "system API access for authorized apps",
+        "rish shell in terminal apps"
+      ],
+      "install": "Install the Shizuku app from Google Play or the RikkaApps/Shizuku GitHub release, then start it via wireless debugging (Android 11+), computer ADB, or root",
+      "usage": "Open Shizuku, tap Start via Wireless debugging and pair once; then authorize the requesting app in Shizuku when it asks",
+      "url": "https://github.com/RikkaApps/Shizuku",
+      "license": "Apache-2.0 (launcher icon and Shizuku name/package use restricted)",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "android"
+        ],
+        "notes": [
+          "Android 7.0+; wireless-debugging start needs Android 11+ and Wi-Fi for pairing; older Android needs computer ADB or root.",
+          "Non-root start does not survive reboot: restart Shizuku after each reboot (root/Sui can auto-start).",
+          "ADB-mode privileges are the shell (uid 2000) set, not full root; check uid/permissions before calling an API."
+        ]
+      },
+      "alternatives": [
+        "androidctl",
+        "agent-vscreen",
+        "appium"
+      ],
+      "verification": [
+        "Shizuku home screen shows the service running (adb or root) and the target app under Authorized applications",
+        "the dependent tool (e.g. AndroidCtl Gateway or Agent-VScreen Grant) reports executor/permission attached"
+      ],
+      "gotchas": [
+        "Only apps built on the Shizuku API can use it; authorizing an app grants it shell-level power, so authorize only apps you trust.",
+        "Hidden-API limits on Android 9+ still apply to client apps; some OEM ROMs kill the service in background."
+      ],
+      "keywords": [
+        "android",
+        "phone",
+        "adb",
+        "privilege",
+        "binder",
+        "no-root"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "androidctl",
+      "name": "AndroidCtl",
+      "domain": "computer-use",
+      "summary": "Playwright-like CLI for AI agents to operate apps on a real Android phone or emulator through Shizuku: compact screen snapshots with element refs, click/fill/check/scroll, screenshots, notifications, clipboard, shell scripts and file transfer. No root and no ADB for daily use after one-time pairing.",
+      "intents": [
+        "let an agent operate apps on the user's Android phone",
+        "read a phone screen as compact lines and act on elements",
+        "automate phone tasks from a computer agent over the network"
+      ],
+      "interface": [
+        "cli"
+      ],
+      "inputs": [
+        "paired Android phone (Shizuku running)",
+        "element refs from snapshot"
+      ],
+      "outputs": [
+        "compact screen snapshot",
+        "click/type/scroll actions",
+        "screenshots",
+        "files to/from phone"
+      ],
+      "install": "pip install androidctl && androidctl apk --out androidctl.apk  # install the APK on the phone, keep CLI and app versions matched",
+      "usage": "androidctl session open && androidctl snapshot  # then: androidctl click REF; androidctl wait --role text --name \"Expected heading\"",
+      "url": "https://github.com/Azure99/androidctl",
+      "license": "GPL-3.0-or-later",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "required",
+        "platforms": [
+          "android",
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Phone: Android 14+ on arm64-v8a or x86_64, main user; Shizuku started via ADB or wireless debugging, root mode not supported.",
+          "Computer: Python 3.12+; needs a network route to the phone (LAN/Tailscale) or the ADB route; pair once with the code shown in the app, on a trusted network.",
+          "One session per device at a time; optional Chromium page access needs its accessibility service enabled."
+        ]
+      },
+      "alternatives": [
+        "agent-vscreen",
+        "appium",
+        "shizuku"
+      ],
+      "verification": [
+        "snapshot again after acting and confirm the expected element/heading (wait --role text), not just a done status",
+        "screenshot when visual layout matters; uncertain actions report UNKNOWN and are never resent automatically"
+      ],
+      "gotchas": [
+        "After phone reboot, restart Shizuku and turn Gateway on again before pairing/session works.",
+        "First pairing trusts the certificate the phone presents; pair on a network you trust and keep the gateway off public networks.",
+        "Stop the daemon (androidctl daemon stop) before upgrading the pip package; CLI/app version mismatch breaks sessions."
+      ],
+      "keywords": [
+        "android",
+        "phone",
+        "shizuku",
+        "snapshot",
+        "agent",
+        "automation"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "agent-vscreen",
+      "name": "Agent-VScreen",
+      "domain": "computer-use",
+      "summary": "Background virtual second screen on an Android phone for AI agents: apps open and are driven on an invisible display while the user keeps using the main screen, with a floating window to watch, take over, or stop. Model-agnostic; agents connect over vscreen CLI, MCP, or HTTP, locally or privately via Tailscale.",
+      "intents": [
+        "let an agent use phone apps without taking over the user's screen",
+        "drive Android apps in the background from phone, computer, or cloud agent",
+        "phone automation with human takeover and per-agent permissions"
+      ],
+      "interface": [
+        "cli",
+        "mcp",
+        "api"
+      ],
+      "inputs": [
+        "agent task/steps",
+        "app name or package"
+      ],
+      "outputs": [
+        "background app actions",
+        "accessibility + OCR screen perception",
+        "screenshots/frames",
+        "task timeline"
+      ],
+      "install": "Install the APK from kilolonion/agent-vscreen GitHub releases, open it, grant Shizuku (or root), tap Turn it on, then Connect > Connect a new agent and copy the message for your agent",
+      "usage": "vscreen launch <app name|package>  # then vscreen act \"step; step\" and vscreen look to verify",
+      "url": "https://github.com/kilolonion/agent-vscreen",
+      "license": "MIT (bundled PaddleOCR models Apache-2.0; optional icon-detector model AGPL-3.0, consent-gated)",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "android"
+        ],
+        "notes": [
+          "Android 11+ arm64 (Android 14+ recommended); privileges via Shizuku/compatible fork or root; also needs overlay, notifications, read-only accessibility and battery exemption.",
+          "Local mode listens on 127.0.0.1:18765 only; remote use goes through built-in Tailscale/Headscale, SSH, or experimental public MCP (off by default, OAuth, auto-closes).",
+          "No model runs on the phone; the connected agent supplies the intelligence. Per-agent tokens and permission levels; payments/high-risk actions need biometric/PIN confirmation."
+        ]
+      },
+      "alternatives": [
+        "androidctl",
+        "appium",
+        "shizuku"
+      ],
+      "verification": [
+        "vscreen look/frames after acting and confirm the background screen state",
+        "check task recap/timeline and the floating window; user can long-press it to take over"
+      ],
+      "gotchas": [
+        "Restart Shizuku/provider after each reboot; OEM ROMs (Xiaomi/Honor/OPPO/vivo) also need auto-start and background-activity allowances or the service gets killed.",
+        "Agent tokens grant phone control: keep them private, prefer expiring tokens or the 10-minute onboarding code, never expose the local port publicly.",
+        "Young, fast-moving project (2.x beta line on main); verify the APK signing certificate against the digest in the README before installing."
+      ],
+      "keywords": [
+        "android",
+        "phone",
+        "shizuku",
+        "virtual-display",
+        "mcp",
+        "background"
       ],
       "last_checked": "2026-12-17"
     },
