@@ -2,7 +2,7 @@
   "name": "tooldex",
   "version": 1,
   "description": "Tooldex is an agent-first router and dictionary for tools, libraries, CLIs, MCP servers, browser modules, APIs, and recipes, mapping intent, input, and output to exact usage, constraints, alternatives, and verification checks across software, creative, media, game, data, web, automation, and asset pipelines, curated from well-known tools and expanded as new ones are found.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "domains": [
     {
       "id": "3d-spatial",
@@ -68,6 +68,18 @@
         "scrape or extract web data",
         "call an HTTP API",
         "screenshot or PDF a page"
+      ]
+    },
+    {
+      "id": "computer-use",
+      "title": "Computer Use & Desktop Control",
+      "summary": "Agents and libraries that see and operate a real desktop, browser, screen, keyboard, mouse, or voice interface.",
+      "intents": [
+        "let an agent operate a desktop or native app",
+        "control a browser with an AI agent (not just selectors)",
+        "screenshot/inspect the screen for an agent",
+        "automate keyboard/mouse/window actions",
+        "voice-control a computer"
       ]
     },
     {
@@ -9136,6 +9148,1554 @@
         "transcribe"
       ],
       "last_checked": "2026-12-16"
+    },
+    {
+      "id": "freefall",
+      "name": "Freefall",
+      "domain": "computer-use",
+      "summary": "Voice + screen agent for macOS that works with any model; talk, it clicks. Also an MCP server other agents can drive.",
+      "intents": [
+        "voice-control a Mac by speaking a task",
+        "let another agent watch/act on the macOS screen via MCP",
+        "dry-run a desktop task before letting it click"
+      ],
+      "interface": [
+        "desktop-app",
+        "cli",
+        "mcp"
+      ],
+      "inputs": [
+        "spoken or typed task",
+        "screen stream"
+      ],
+      "outputs": [
+        "mouse/keyboard actions",
+        "spoken or written replies",
+        "replayable action log"
+      ],
+      "install": "Download DMG from GitHub releases, or build from source: git clone https://github.com/walidboulanouar/freefall && make app",
+      "usage": "freefall run --dry-run --text \"search for Jev in the browser\"",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "macos"
+        ],
+        "notes": [
+          "macOS 14+ on Apple silicon for the app; Windows/Linux builds in preview.",
+          "Needs Screen Recording, Accessibility and Input Monitoring permissions; asks before sending, deleting, paying or entering a password. Esc twice stops.",
+          "Bring your own model key (OpenAI/Anthropic/Gemini/OpenRouter/local) or use the no-key Demo provider."
+        ]
+      },
+      "alternatives": [
+        "agent-desktop",
+        "peekaboo",
+        "talon-voice"
+      ],
+      "verification": [
+        "run the dry-run first and read the planned commands",
+        "after a live run, screenshot the target app and confirm the end state, not just the log"
+      ],
+      "gotchas": [
+        "Very new project (created Dec 2026); app is not Apple-notarized yet, first DMG open needs Open Anyway.",
+        "Screen + voice go to the model provider you pick unless local STT/model is configured."
+      ],
+      "keywords": [
+        "voice",
+        "macos",
+        "screen",
+        "mcp",
+        "computer-use"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "browser-use",
+      "name": "Browser Use",
+      "domain": "computer-use",
+      "summary": "Python browser agent: an LLM navigates sites, clicks, types and fills forms to complete a task.",
+      "intents": [
+        "give a model a browser task in plain language",
+        "multi-step web workflows without writing selectors"
+      ],
+      "interface": [
+        "library",
+        "cli"
+      ],
+      "inputs": [
+        "task text",
+        "model API key"
+      ],
+      "outputs": [
+        "completed web task",
+        "extracted data",
+        "action history"
+      ],
+      "install": "pip install 'browser-use==1.0.12'",
+      "usage": "uv add browser-use  # then Agent(task=\"...\", llm=...) in Python",
+      "url": "https://github.com/browser-use/browser-use",
+      "license": "MIT",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Python 3.11+. Local browser or Browser Use Cloud; model calls cost per step."
+        ]
+      },
+      "alternatives": [
+        "stagehand",
+        "skyvern",
+        "agent-browser"
+      ],
+      "verification": [
+        "assert the final page state/data the task asked for",
+        "check action history for steps that silently failed"
+      ],
+      "gotchas": [
+        "Bot walls/CAPTCHAs still stop it; cloud stealth is a paid add-on."
+      ],
+      "keywords": [
+        "browser",
+        "agent",
+        "llm"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "stagehand",
+      "name": "Stagehand",
+      "domain": "computer-use",
+      "summary": "Browserbase SDK mixing deterministic browser code with natural-language act/extract/observe steps.",
+      "intents": [
+        "AI steps inside your own browser automation code",
+        "extract schema-typed data from a site"
+      ],
+      "interface": [
+        "library",
+        "cli"
+      ],
+      "inputs": [
+        "URL + code + natural-language step"
+      ],
+      "outputs": [
+        "page actions",
+        "structured extracted data"
+      ],
+      "install": "npm install @browserbasehq/stagehand  (Python: pip install stagehand)",
+      "usage": "await stagehand.act(\"click the login button\")",
+      "url": "https://github.com/browserbase/stagehand",
+      "license": "MIT",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Local runs need Chrome installed, or use Browserbase cloud. Any major model."
+        ]
+      },
+      "alternatives": [
+        "browser-use",
+        "playwright",
+        "skyvern"
+      ],
+      "verification": [
+        "validate extracted data against your schema",
+        "assert page state after act(), do not trust the step result alone"
+      ],
+      "gotchas": [
+        "v4 API differs from older Playwright-based tutorials; check version in docs."
+      ],
+      "keywords": [
+        "browser",
+        "agent",
+        "extraction"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "skyvern",
+      "name": "Skyvern",
+      "domain": "computer-use",
+      "summary": "Vision-based browser workflow automation with a no-code builder; targets sites that break selector scripts.",
+      "intents": [
+        "automate a web workflow across changing sites",
+        "no-code browser workflow with AI steps"
+      ],
+      "interface": [
+        "service",
+        "library",
+        "cli"
+      ],
+      "inputs": [
+        "workflow definition",
+        "starting URL"
+      ],
+      "outputs": [
+        "completed workflow",
+        "run recording/logs"
+      ],
+      "install": "pip install \"skyvern[all]\" && skyvern quickstart",
+      "usage": "skyvern quickstart  # local UI + server on SQLite",
+      "url": "https://github.com/Skyvern-AI/skyvern",
+      "license": "AGPL-3.0",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Self-host or cloud. Vision + LLM per step, so runs cost model calls."
+        ]
+      },
+      "alternatives": [
+        "browser-use",
+        "stagehand"
+      ],
+      "verification": [
+        "check run output values, not just workflow status",
+        "re-run on a changed page layout to confirm it adapts"
+      ],
+      "gotchas": [
+        "AGPL-3.0: modifying and offering over a network triggers source obligations."
+      ],
+      "keywords": [
+        "browser",
+        "vision",
+        "workflow"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "agent-browser",
+      "name": "agent-browser",
+      "domain": "computer-use",
+      "summary": "Vercel Labs browser CLI for agents: compact accessibility snapshot with element refs, click/fill by ref, snapshot again.",
+      "intents": [
+        "drive a browser from shell commands, token-cheap",
+        "agent browser control without screenshots"
+      ],
+      "interface": [
+        "cli",
+        "mcp"
+      ],
+      "inputs": [
+        "shell commands",
+        "element refs like @e1"
+      ],
+      "outputs": [
+        "accessibility snapshot text",
+        "screenshot",
+        "page state"
+      ],
+      "install": "npm install -g agent-browser && agent-browser install",
+      "usage": "agent-browser open https://example.com && agent-browser snapshot",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Native Rust CLI; Chrome for Testing by default, can attach to running Chrome. agent-browser mcp serves MCP over stdio."
+        ]
+      },
+      "alternatives": [
+        "playwright",
+        "browser-use",
+        "agent-desktop"
+      ],
+      "verification": [
+        "snapshot after each action and confirm the ref/state changed as expected"
+      ],
+      "gotchas": [
+        "Refs are per-snapshot; re-snapshot before acting after page changes."
+      ],
+      "keywords": [
+        "browser",
+        "cli",
+        "accessibility",
+        "mcp"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "agent-desktop",
+      "name": "agent-desktop",
+      "domain": "computer-use",
+      "summary": "Vercel Labs computer-use CLI: operate desktop apps through the OS accessibility tree, JSON snapshot with element refs, no screenshots needed.",
+      "intents": [
+        "let an agent operate native desktop apps",
+        "background desktop automation without moving the pointer"
+      ],
+      "interface": [
+        "cli",
+        "mcp",
+        "library"
+      ],
+      "inputs": [
+        "app name",
+        "element refs"
+      ],
+      "outputs": [
+        "JSON accessibility snapshot",
+        "click/type actions",
+        "screenshot on request"
+      ],
+      "install": "npm install -g agent-desktop",
+      "usage": "agent-desktop snapshot --app Finder -i",
+      "url": "https://github.com/vercel-labs/agent-desktop",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "No model inside; your agent runs the loop. agent-desktop mcp serves MCP over stdio.",
+          "macOS 13+, Windows 10 1809+, Ubuntu 24.04+. Accessibility permission required."
+        ]
+      },
+      "alternatives": [
+        "freefall",
+        "peekaboo",
+        "windows-mcp",
+        "pywinauto"
+      ],
+      "verification": [
+        "snapshot again after acting and confirm element state",
+        "screenshot when layout/visual state matters, tree cannot see it"
+      ],
+      "gotchas": [
+        "Snapshots/clipboard can contain private desktop content; keep out of public logs.",
+        "Canvas/custom-drawn UI may expose nothing to the accessibility tree."
+      ],
+      "keywords": [
+        "desktop",
+        "accessibility",
+        "mcp",
+        "computer-use"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "cua",
+      "name": "Cua",
+      "domain": "computer-use",
+      "summary": "Sandboxed desktops/VMs, drivers and benchmarks for computer-use agents across operating systems.",
+      "intents": [
+        "run a computer-use agent in an isolated desktop sandbox",
+        "evaluate/train computer-use agents"
+      ],
+      "interface": [
+        "library",
+        "cli",
+        "service"
+      ],
+      "inputs": [
+        "task",
+        "sandbox desktop"
+      ],
+      "outputs": [
+        "agent actions in VM",
+        "benchmark results"
+      ],
+      "install": "pip install cua",
+      "usage": "See cua.ai docs quickstart for Spaces/Driver/Lume setup",
+      "url": "https://github.com/trycua/cua",
+      "license": "MIT (some components source-available FSL-1.1-MIT; som lib AGPL-3.0)",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Check per-component license before shipping; root is MIT, Spaces etc. differ."
+        ]
+      },
+      "alternatives": [
+        "agent-s",
+        "ufo",
+        "ui-tars-desktop"
+      ],
+      "verification": [
+        "verify task end state inside the sandbox, not agent self-report"
+      ],
+      "gotchas": [
+        "Component licenses differ; do not assume whole repo is MIT."
+      ],
+      "keywords": [
+        "sandbox",
+        "vm",
+        "benchmark",
+        "computer-use"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "agent-s",
+      "name": "Agent S",
+      "domain": "computer-use",
+      "summary": "Research-grade open-source desktop agent framework (Simular) with experience memory across runs.",
+      "intents": [
+        "build/research a desktop GUI agent",
+        "computer-use agent that improves from past runs"
+      ],
+      "interface": [
+        "library"
+      ],
+      "inputs": [
+        "task text",
+        "screenshot"
+      ],
+      "outputs": [
+        "mouse/keyboard actions"
+      ],
+      "install": "pip install gui-agents",
+      "usage": "See repo README for Agent S3 setup with your model endpoint",
+      "url": "https://github.com/simular-ai/Agent-S",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Needs a vision model endpoint; research framework, expect setup work."
+        ]
+      },
+      "alternatives": [
+        "cua",
+        "ufo",
+        "ui-tars-desktop"
+      ],
+      "verification": [
+        "run on a VM/snapshot first; assert final app state"
+      ],
+      "gotchas": [
+        "Benchmark success is far from 100%; supervise destructive actions."
+      ],
+      "keywords": [
+        "desktop",
+        "agent",
+        "research"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "ufo",
+      "name": "Microsoft UFO (UFO2/UFO3)",
+      "domain": "computer-use",
+      "summary": "Microsoft desktop AgentOS: Windows UI Automation + Win32/COM + vision hybrid control; Galaxy adds multi-device orchestration.",
+      "intents": [
+        "agent-operate Windows desktop apps",
+        "hybrid GUI + native API automation on Windows"
+      ],
+      "interface": [
+        "cli",
+        "library"
+      ],
+      "inputs": [
+        "task name/text",
+        "model API key"
+      ],
+      "outputs": [
+        "Windows app actions",
+        "task logs"
+      ],
+      "install": "git clone https://github.com/microsoft/UFO && pip install -r requirements.txt",
+      "usage": "python -m ufo --task excel_demo",
+      "url": "https://github.com/microsoft/UFO",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "windows"
+        ],
+        "notes": [
+          "Windows 10+, Python 3.10+. Bring model key (OpenAI/Azure/Claude/Gemini/Qwen/local). Screenshots go to the model."
+        ]
+      },
+      "alternatives": [
+        "agent-s",
+        "windows-mcp",
+        "pywinauto"
+      ],
+      "verification": [
+        "confirm document/app state after the run",
+        "test in a VM before a real desktop"
+      ],
+      "gotchas": [
+        "UFO2 is Windows-only and in long-term support; Galaxy multi-device is active development."
+      ],
+      "keywords": [
+        "windows",
+        "desktop",
+        "uia",
+        "agent"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "omniparser",
+      "name": "OmniParser",
+      "domain": "computer-use",
+      "summary": "Microsoft screen parser: screenshot in, interactable elements with bounding boxes and captions out, for GUI agents.",
+      "intents": [
+        "turn a screenshot into clickable element list",
+        "ground a vision model on UI elements"
+      ],
+      "interface": [
+        "library",
+        "service"
+      ],
+      "inputs": [
+        "screenshot PNG"
+      ],
+      "outputs": [
+        "JSON elements: bbox + caption + id"
+      ],
+      "install": "git clone https://github.com/microsoft/OmniParser && pip install -r requirements.txt",
+      "usage": "huggingface-cli download microsoft/OmniParser-v2.0 --local-dir weights",
+      "url": "https://github.com/microsoft/OmniParser",
+      "license": "MIT code; icon-detect weights AGPL-3.0, icon-caption MIT",
+      "constraints": {
+        "headless": true,
+        "gpu": "optional",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "windows"
+        ],
+        "notes": [
+          "GPU strongly recommended for the parser models. Pin v2.0.1+ (earlier server had an RCE CVE)."
+        ]
+      },
+      "alternatives": [
+        "ui-tars-desktop",
+        "agent-desktop"
+      ],
+      "verification": [
+        "overlay returned boxes on the screenshot and eyeball alignment",
+        "click a returned id and confirm the right control responds"
+      ],
+      "gotchas": [
+        "Do not expose old parser server versions to a network."
+      ],
+      "keywords": [
+        "screen",
+        "vision",
+        "grounding"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "ui-tars-desktop",
+      "name": "UI-TARS Desktop",
+      "domain": "computer-use",
+      "summary": "ByteDance multimodal agent app: model screenshots the desktop/browser and issues clicks and keystrokes.",
+      "intents": [
+        "local desktop agent with open model weights",
+        "self-hosted computer-use model + app"
+      ],
+      "interface": [
+        "desktop-app"
+      ],
+      "inputs": [
+        "task text",
+        "model endpoint"
+      ],
+      "outputs": [
+        "desktop/browser actions"
+      ],
+      "install": "Download desktop app from GitHub releases; serve UI-TARS weights (e.g. vLLM) as endpoint",
+      "usage": "Configure model endpoint in app, type task, watch it act",
+      "url": "https://github.com/bytedance/UI-TARS-desktop",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Needs UI-TARS/Doubao-family endpoint; frontier chat models cannot drive it."
+        ]
+      },
+      "alternatives": [
+        "agent-s",
+        "cua",
+        "freefall"
+      ],
+      "verification": [
+        "supervise first runs; screenshot end state"
+      ],
+      "gotchas": [
+        "Repo archived Nov 2026; do not start new work expecting updates."
+      ],
+      "keywords": [
+        "desktop",
+        "vision",
+        "model"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "windows-mcp",
+      "name": "Windows-MCP",
+      "domain": "computer-use",
+      "summary": "Lightweight MCP server for computer use on Windows: files, apps and UI interaction for agents.",
+      "intents": [
+        "give an MCP agent control of a Windows desktop",
+        "Windows UI actions from Claude/Codex-like clients"
+      ],
+      "interface": [
+        "mcp",
+        "cli"
+      ],
+      "inputs": [
+        "MCP tool calls"
+      ],
+      "outputs": [
+        "UI snapshot",
+        "click/type/app actions"
+      ],
+      "install": "uvx windows-mcp serve",
+      "usage": "uvx windows-mcp serve --transport streamable-http --host localhost --port 8000",
+      "url": "https://github.com/CursorTouch/Windows-MCP",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "windows"
+        ],
+        "notes": [
+          "Runs with the logged-in desktop session; bind localhost unless you mean to expose it."
+        ]
+      },
+      "alternatives": [
+        "agent-desktop",
+        "ufo",
+        "pywinauto"
+      ],
+      "verification": [
+        "snapshot after action; confirm app state"
+      ],
+      "gotchas": [
+        "Anyone who can reach the MCP port can drive the desktop; keep it local/authenticated."
+      ],
+      "keywords": [
+        "windows",
+        "mcp",
+        "desktop"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "peekaboo",
+      "name": "Peekaboo",
+      "domain": "computer-use",
+      "summary": "macOS CLI and MCP server for screen capture, accessibility inspection and native UI automation by agents.",
+      "intents": [
+        "agent screenshots/inspection of macOS apps",
+        "macOS UI automation via CLI or MCP"
+      ],
+      "interface": [
+        "cli",
+        "mcp"
+      ],
+      "inputs": [
+        "app/window target"
+      ],
+      "outputs": [
+        "screenshot",
+        "accessibility tree",
+        "UI actions"
+      ],
+      "install": "brew install openclaw/tap/peekaboo  (or npx -y @steipete/peekaboo)",
+      "usage": "peekaboo see --app Finder",
+      "url": "https://github.com/steipete/Peekaboo",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "macos"
+        ],
+        "notes": [
+          "Needs macOS Screen Recording + Accessibility permissions. Optional visual QA via local/remote model."
+        ]
+      },
+      "alternatives": [
+        "agent-desktop",
+        "freefall"
+      ],
+      "verification": [
+        "capture after acting and compare",
+        "check accessibility tree for the expected element"
+      ],
+      "gotchas": [
+        "Screenshots can contain private content; handle as sensitive."
+      ],
+      "keywords": [
+        "macos",
+        "screenshot",
+        "mcp"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "domain": "computer-use",
+      "summary": "Official MCP server letting coding agents control and inspect live Chrome via DevTools: debugging, performance, network.",
+      "intents": [
+        "agent-debug a web page in real Chrome",
+        "performance/network inspection from an agent"
+      ],
+      "interface": [
+        "mcp"
+      ],
+      "inputs": [
+        "MCP tool calls",
+        "URL"
+      ],
+      "outputs": [
+        "console/network traces",
+        "performance data",
+        "screenshots"
+      ],
+      "install": "npx chrome-devtools-mcp@latest",
+      "usage": "Add as MCP server command: npx chrome-devtools-mcp@latest",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "license": "BSD-3-Clause",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Needs Chrome installed. Can attach to a running Chrome instance."
+        ]
+      },
+      "alternatives": [
+        "playwright-mcp",
+        "agent-browser"
+      ],
+      "verification": [
+        "read console/network after navigation; confirm no errors"
+      ],
+      "gotchas": [
+        "Attaching to your real Chrome exposes that profile session to the agent."
+      ],
+      "keywords": [
+        "chrome",
+        "devtools",
+        "mcp",
+        "debugging"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP",
+      "domain": "computer-use",
+      "summary": "Microsoft MCP server: LLMs drive a browser through Playwright accessibility snapshots, no vision model needed.",
+      "intents": [
+        "agent browser control via MCP",
+        "structured page snapshots instead of screenshots"
+      ],
+      "interface": [
+        "mcp"
+      ],
+      "inputs": [
+        "MCP tool calls",
+        "URL"
+      ],
+      "outputs": [
+        "accessibility snapshot",
+        "click/type actions",
+        "screenshot"
+      ],
+      "install": "npx @playwright/mcp@latest",
+      "usage": "claude mcp add playwright npx @playwright/mcp@latest",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Downloads/uses Playwright browser builds."
+        ]
+      },
+      "alternatives": [
+        "chrome-devtools-mcp",
+        "agent-browser",
+        "playwright"
+      ],
+      "verification": [
+        "snapshot after each action and assert expected text/state"
+      ],
+      "gotchas": [
+        "Snapshot refs change after navigation; re-snapshot."
+      ],
+      "keywords": [
+        "browser",
+        "mcp",
+        "accessibility"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "pyautogui",
+      "name": "PyAutoGUI",
+      "domain": "computer-use",
+      "summary": "Cross-platform Python mouse/keyboard/screenshot automation by coordinates and image matching.",
+      "intents": [
+        "script mouse and keyboard actions",
+        "find an image on screen and click it"
+      ],
+      "interface": [
+        "library"
+      ],
+      "inputs": [
+        "coordinates",
+        "image file",
+        "key names"
+      ],
+      "outputs": [
+        "mouse/keyboard events",
+        "screenshot PNG"
+      ],
+      "install": "pip install pyautogui",
+      "usage": "import pyautogui; pyautogui.click(100, 200); pyautogui.write(\"hello\")",
+      "url": "https://github.com/asweigart/pyautogui",
+      "license": "BSD-3-Clause",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Needs a real display session. Linux needs scrot + python3-tk for screenshots; macOS needs Accessibility permission."
+        ]
+      },
+      "alternatives": [
+        "pywinauto",
+        "xdotool",
+        "sikulix"
+      ],
+      "verification": [
+        "screenshot after action; assert pixel/image or app state",
+        "set pyautogui.FAILSAFE and test corner-abort"
+      ],
+      "gotchas": [
+        "Coordinate scripts break on resolution/scaling changes.",
+        "Wayland support is limited; X11 assumed on Linux."
+      ],
+      "keywords": [
+        "mouse",
+        "keyboard",
+        "screenshot"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "pywinauto",
+      "name": "pywinauto",
+      "domain": "computer-use",
+      "summary": "Windows GUI automation in Python at control level via Win32 or UI Automation backends; reads real control state.",
+      "intents": [
+        "automate/test Windows desktop apps by control name",
+        "assert Windows control text/state"
+      ],
+      "interface": [
+        "library"
+      ],
+      "inputs": [
+        "window/control selectors"
+      ],
+      "outputs": [
+        "control actions",
+        "control text/state"
+      ],
+      "install": "pip install pywinauto",
+      "usage": "from pywinauto import Application; app = Application(backend=\"uia\").connect(title=\"Notepad\")",
+      "url": "https://github.com/pywinauto/pywinauto",
+      "license": "BSD-3-Clause",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "windows"
+        ],
+        "notes": [
+          "Run in same interactive session as target app; locked/disconnected RDP breaks input actions."
+        ]
+      },
+      "alternatives": [
+        "flaui",
+        "pyautogui",
+        "windows-mcp"
+      ],
+      "verification": [
+        "assert control .window_text() / state after action"
+      ],
+      "gotchas": [
+        "Slow release pace; check Python version compatibility."
+      ],
+      "keywords": [
+        "windows",
+        "uia",
+        "testing"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "flaui",
+      "name": "FlaUI",
+      "domain": "computer-use",
+      "summary": ".NET library for Windows UI Automation (UIA2/UIA3) with full control-tree access.",
+      "intents": [
+        "C# Windows desktop automation/testing",
+        "UIA control inspection from .NET"
+      ],
+      "interface": [
+        "library"
+      ],
+      "inputs": [
+        "window/control selectors"
+      ],
+      "outputs": [
+        "control actions",
+        "control properties"
+      ],
+      "install": "dotnet add package FlaUI.UIA3",
+      "usage": "using FlaUI.UIA3; var app = FlaUI.Core.Application.Launch(\"notepad.exe\");",
+      "url": "https://github.com/FlaUI/FlaUI",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "windows"
+        ],
+        "notes": [
+          "Code-only, no recorder/reporting."
+        ]
+      },
+      "alternatives": [
+        "pywinauto",
+        "appium"
+      ],
+      "verification": [
+        "assert element properties after action"
+      ],
+      "gotchas": [
+        "Custom-drawn controls may not appear in UIA tree."
+      ],
+      "keywords": [
+        "windows",
+        "dotnet",
+        "uia"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "autohotkey",
+      "name": "AutoHotkey",
+      "domain": "computer-use",
+      "summary": "Windows macro/automation scripting language: hotkeys, window control, mouse/keyboard, GUI automation.",
+      "intents": [
+        "Windows hotkeys and macros",
+        "script window/mouse/keyboard automation on Windows"
+      ],
+      "interface": [
+        "cli",
+        "desktop-app"
+      ],
+      "inputs": [
+        ".ahk script"
+      ],
+      "outputs": [
+        "hotkey actions",
+        "window/mouse/keyboard events"
+      ],
+      "install": "Download installer from autohotkey.com (winget install AutoHotkey.AutoHotkey)",
+      "usage": "AutoHotkey.exe script.ahk",
+      "url": "https://github.com/AutoHotkey/AutoHotkey",
+      "license": "GPL-2.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "windows"
+        ],
+        "notes": [
+          "v2 syntax differs from v1; check which your script targets."
+        ]
+      },
+      "alternatives": [
+        "pyautogui",
+        "pywinauto",
+        "hammerspoon"
+      ],
+      "verification": [
+        "run script and confirm window/text state; add MsgBox/log checkpoints"
+      ],
+      "gotchas": [
+        "Some games/anti-cheat and corporate policies block AHK."
+      ],
+      "keywords": [
+        "windows",
+        "hotkeys",
+        "macro"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "hammerspoon",
+      "name": "Hammerspoon",
+      "domain": "computer-use",
+      "summary": "macOS desktop automation in Lua: windows, hotkeys, mouse/keyboard, app watchers, screen info.",
+      "intents": [
+        "script macOS window management and hotkeys",
+        "react to app/window events on macOS"
+      ],
+      "interface": [
+        "desktop-app",
+        "library"
+      ],
+      "inputs": [
+        "Lua config (~/.hammerspoon/init.lua)"
+      ],
+      "outputs": [
+        "window moves",
+        "hotkey actions",
+        "alerts"
+      ],
+      "install": "brew install --cask hammerspoon",
+      "usage": "hs.hotkey.bind({\"cmd\",\"alt\"}, \"C\", function() hs.alert.show(\"hi\") end)",
+      "url": "https://github.com/Hammerspoon/hammerspoon",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "macos"
+        ],
+        "notes": [
+          "Needs Accessibility permission for window control."
+        ]
+      },
+      "alternatives": [
+        "autohotkey",
+        "peekaboo",
+        "freefall"
+      ],
+      "verification": [
+        "reload config and trigger the hotkey; confirm window/alert"
+      ],
+      "gotchas": [
+        "Config errors fail silently in console; check Hammerspoon console."
+      ],
+      "keywords": [
+        "macos",
+        "lua",
+        "hotkeys",
+        "windows"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "xdotool",
+      "name": "xdotool",
+      "domain": "computer-use",
+      "summary": "Linux X11 CLI: fake keyboard/mouse input, window search/activate/move, screenshots via X.",
+      "intents": [
+        "script X11 keyboard/mouse/window actions",
+        "activate and type into a Linux window from shell"
+      ],
+      "interface": [
+        "cli"
+      ],
+      "inputs": [
+        "window query",
+        "key/text"
+      ],
+      "outputs": [
+        "X11 input events",
+        "window ids"
+      ],
+      "install": "sudo apt install xdotool",
+      "usage": "xdotool search --name \"Firefox\" windowactivate --sync key ctrl+t",
+      "url": "https://github.com/jordansissel/xdotool",
+      "license": "BSD-3-Clause",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux"
+        ],
+        "notes": [
+          "X11 only; on Wayland use ydotool (uinput) or compositor tools."
+        ]
+      },
+      "alternatives": [
+        "pyautogui",
+        "ydotool"
+      ],
+      "verification": [
+        "xdotool getactivewindow getwindowname after activating"
+      ],
+      "gotchas": [
+        "Does nothing useful in a Wayland session."
+      ],
+      "keywords": [
+        "linux",
+        "x11",
+        "keyboard",
+        "mouse"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "ydotool",
+      "name": "ydotool",
+      "domain": "computer-use",
+      "summary": "Linux input automation via uinput kernel device; works on Wayland where xdotool cannot.",
+      "intents": [
+        "type/click on Wayland Linux",
+        "kernel-level fake input from shell"
+      ],
+      "interface": [
+        "cli"
+      ],
+      "inputs": [
+        "key codes",
+        "text"
+      ],
+      "outputs": [
+        "uinput keyboard/mouse events"
+      ],
+      "install": "sudo apt install ydotool",
+      "usage": "ydotool type \"hello\"",
+      "url": "https://github.com/ReimuNotMoe/ydotool",
+      "license": "AGPL-3.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux"
+        ],
+        "notes": [
+          "Needs ydotoold daemon and uinput permission (often root or udev rule)."
+        ]
+      },
+      "alternatives": [
+        "xdotool",
+        "pyautogui"
+      ],
+      "verification": [
+        "type into a test field and read it back/screenshot"
+      ],
+      "gotchas": [
+        "Granting uinput access is effectively full input control; scope permissions."
+      ],
+      "keywords": [
+        "linux",
+        "wayland",
+        "keyboard"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "sikulix",
+      "name": "SikuliX",
+      "domain": "computer-use",
+      "summary": "Image-based GUI automation: find a picture on screen and click/type; Java/Jython scripting.",
+      "intents": [
+        "automate an app that exposes no accessibility tree",
+        "visual find-and-click automation"
+      ],
+      "interface": [
+        "cli",
+        "library",
+        "desktop-app"
+      ],
+      "inputs": [
+        "target image PNG",
+        "script"
+      ],
+      "outputs": [
+        "click/type actions",
+        "match score"
+      ],
+      "install": "Download SikuliX jar from GitHub releases (needs Java)",
+      "usage": "java -jar sikulixide.jar -r script.sikuli",
+      "url": "https://github.com/RaiMan/SikuliX1",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Needs Java and a real display."
+        ]
+      },
+      "alternatives": [
+        "pyautogui",
+        "omniparser"
+      ],
+      "verification": [
+        "log match score; screenshot after click"
+      ],
+      "gotchas": [
+        "Repo archived, development paused at 2.0.5-era; theme/scaling changes break matches."
+      ],
+      "keywords": [
+        "vision",
+        "image-matching",
+        "gui"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "appium",
+      "name": "Appium",
+      "domain": "computer-use",
+      "summary": "Cross-platform app automation over W3C WebDriver: Android, iOS, Windows and macOS apps.",
+      "intents": [
+        "automate mobile/desktop apps with WebDriver",
+        "one test API across Android/iOS/desktop"
+      ],
+      "interface": [
+        "service",
+        "cli"
+      ],
+      "inputs": [
+        "capabilities",
+        "locators/actions"
+      ],
+      "outputs": [
+        "app actions",
+        "screenshots",
+        "element state"
+      ],
+      "install": "npm install -g appium && appium driver install uiautomator2",
+      "usage": "appium  # then connect a WebDriver client to http://127.0.0.1:4723",
+      "url": "https://github.com/appium/appium",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": true,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Each platform needs its driver + SDK/emulator setup."
+        ]
+      },
+      "alternatives": [
+        "flaui",
+        "pywinauto",
+        "playwright"
+      ],
+      "verification": [
+        "assert element text/state after action; capture screenshot on failure"
+      ],
+      "gotchas": [
+        "Driver/SDK version mismatch is the common failure; pin versions."
+      ],
+      "keywords": [
+        "mobile",
+        "webdriver",
+        "testing"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "talon-voice",
+      "name": "Talon Voice",
+      "domain": "computer-use",
+      "summary": "Hands-free computer control by voice, noise (pop/hiss) and eye tracking; Python-scriptable command grammar.",
+      "intents": [
+        "full hands-free computer control",
+        "voice coding with a spoken grammar"
+      ],
+      "interface": [
+        "desktop-app"
+      ],
+      "inputs": [
+        "voice commands",
+        "eye tracking",
+        "mouth noises"
+      ],
+      "outputs": [
+        "mouse/keyboard actions",
+        "dictated text"
+      ],
+      "install": "Download from talonvoice.com; add community command set from GitHub",
+      "usage": "Install Talon + community user files, then speak commands",
+      "url": "https://talonvoice.com",
+      "license": "Proprietary (free to use; community command set MIT)",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "none",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Closed-source app; Linux is X11 only. Steep learning curve, powerful once learned."
+        ]
+      },
+      "alternatives": [
+        "freefall",
+        "nerd-dictation",
+        "serenade"
+      ],
+      "verification": [
+        "speak a command and confirm cursor/text result in a test editor"
+      ],
+      "gotchas": [
+        "Main speech model is English-focused."
+      ],
+      "keywords": [
+        "voice",
+        "hands-free",
+        "eye-tracking"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "nerd-dictation",
+      "name": "nerd-dictation",
+      "domain": "computer-use",
+      "summary": "Offline Linux speech-to-text dictation using Vosk; scriptable, types into the focused app.",
+      "intents": [
+        "offline voice dictation on Linux",
+        "scriptable speech-to-text input"
+      ],
+      "interface": [
+        "cli"
+      ],
+      "inputs": [
+        "microphone speech"
+      ],
+      "outputs": [
+        "typed text"
+      ],
+      "install": "git clone https://github.com/ideasman42/nerd-dictation (needs Vosk model + xdotool/ydotool)",
+      "usage": "./nerd-dictation begin --vosk-model-dir=./model",
+      "url": "https://github.com/ideasman42/nerd-dictation",
+      "license": "GPL-3.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "none",
+        "platforms": [
+          "linux"
+        ],
+        "notes": [
+          "Dictation only, no command grammar. Accuracy depends on Vosk model size."
+        ]
+      },
+      "alternatives": [
+        "talon-voice",
+        "freefall"
+      ],
+      "verification": [
+        "dictate a known sentence into a text editor and compare"
+      ],
+      "gotchas": [
+        "Needs a downloaded Vosk model; small models mishear technical words."
+      ],
+      "keywords": [
+        "voice",
+        "dictation",
+        "offline"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "serenade",
+      "name": "Serenade",
+      "domain": "computer-use",
+      "summary": "Natural-language voice coding: semantic edit commands across editors and web apps; local or cloud processing.",
+      "intents": [
+        "voice-code with semantic commands",
+        "dictate and edit code by voice"
+      ],
+      "interface": [
+        "desktop-app"
+      ],
+      "inputs": [
+        "voice commands"
+      ],
+      "outputs": [
+        "editor actions",
+        "dictated code"
+      ],
+      "install": "Download from serenade.ai",
+      "usage": "Install app + editor plugin, speak \"add function\" style commands",
+      "url": "https://github.com/serenadeai/serenade",
+      "license": "Apache-2.0",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Can process locally for privacy."
+        ]
+      },
+      "alternatives": [
+        "talon-voice",
+        "nerd-dictation"
+      ],
+      "verification": [
+        "speak a command in a scratch file and check the edit"
+      ],
+      "gotchas": [
+        "Original project effectively unmaintained since 2024; check plugin compatibility first."
+      ],
+      "keywords": [
+        "voice",
+        "coding"
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "openadapt",
+      "name": "OpenAdapt",
+      "domain": "computer-use",
+      "summary": "Compile GUI workflows/agent runs into verified, self-healing automations with signed receipts.",
+      "intents": [
+        "turn a demonstrated GUI workflow into repeatable automation",
+        "verify GUI automation runs"
+      ],
+      "interface": [
+        "library",
+        "cli"
+      ],
+      "inputs": [
+        "recorded workflow",
+        "screenshots"
+      ],
+      "outputs": [
+        "compiled automation",
+        "verification receipts"
+      ],
+      "install": "See GitHub README for install (Python)",
+      "usage": "Follow README quickstart to record/compile a workflow",
+      "url": "https://github.com/OpenAdaptAI/OpenAdapt",
+      "license": "MIT",
+      "constraints": {
+        "headless": false,
+        "gpu": "none",
+        "network": "optional",
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "notes": [
+          "Young, fast-moving project; pin a version."
+        ]
+      },
+      "alternatives": [
+        "agent-s",
+        "pyautogui",
+        "sikulix"
+      ],
+      "verification": [
+        "replay compiled workflow and check receipt + end state"
+      ],
+      "gotchas": [
+        "Claims in README are the project own; verify on your workflow."
+      ],
+      "keywords": [
+        "gui",
+        "workflow",
+        "verification"
+      ],
+      "last_checked": "2026-12-17"
     }
   ],
   "recipes": [

@@ -27,7 +27,7 @@ worked* — without loading a giant list into context.
 |---|---|
 | [`ROUTER.md`](ROUTER.md) | Intent → domain map. The only file an agent always reads. |
 | [`registry.json`](registry.json) | Machine-readable single source of truth: every domain, tool, recipe. |
-| [`domains/`](domains/) | One generated page per domain: 3D, SVG/image, games, audio, video, browser/web, data, documents, code, infra, AI/ML, diagrams, security. |
+| [`domains/`](domains/) | One generated page per domain: 3D, SVG/image, games, audio, video, browser/web, computer use/desktop control, data, documents, code, infra, AI/ML, diagrams, security. |
 | [`recipes/`](recipes/) | Multi-tool pipelines with exact commands and checks at each step. |
 | [`schemas/registry.schema.json`](schemas/registry.schema.json) | The entry contract. |
 | [`scripts/build.py`](scripts/build.py) | Regenerates `ROUTER.md` + `domains/*.md` from `registry.json`. |
