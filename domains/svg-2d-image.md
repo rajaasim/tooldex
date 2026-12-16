@@ -94,7 +94,7 @@ Raster image Swiss-army CLI: convert, resize, crop, composite, identify, montage
 - **Install:** `apt install imagemagick`
 - **Usage:** `magick in.png -resize 512x512 out.png`
 - **Constraints:** headless yes · GPU none · network none · linux, macos, windows
-  - Delegate libraries decide format support (WebP/HEIC may need extras); SVG rendering delegate is weaker than resvg.
+  - Delegate libraries decide format support (WebP/HEIC may need extras); SVG rendering delegate is weaker than resvg. Ubuntu/Debian ship v6: commands are convert/identify, not magick (probed 2026-12-16).
 - **Alternatives:** pillow, sharp, resvg
 - **Verify:** magick identify output shows exact dimensions/format
 - **License:** ImageMagick License (Apache-style) · **Docs:** https://imagemagick.org/ · checked 2026-12-16

@@ -36,7 +36,7 @@ Linter for skeletal animation clips: engine-friendliness checks for glTF/GLB and
 - **Reach for it when:** lint animation clips before engine import; CI gate for outsourced animation assets
 - **Interface:** cli, library
 - **In → out:** .glb/.gltf with animation, .fbx → lint findings, HTML report
-- **Install:** `cargo add animsmith-core (CLI install unverified)`
+- **Install:** `cargo install animsmith`
 - **Usage:** `let doc = animsmith_fbx::load(path)?;`
 - **Constraints:** headless yes · GPU none · network none · linux, macos, windows
   - Pre-1.0: pin versions, breaking changes between minor releases.

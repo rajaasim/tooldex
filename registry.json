@@ -818,7 +818,7 @@
           "windows"
         ],
         "notes": [
-          "Delegate libraries decide format support (WebP/HEIC may need extras); SVG rendering delegate is weaker than resvg."
+          "Delegate libraries decide format support (WebP/HEIC may need extras); SVG rendering delegate is weaker than resvg. Ubuntu/Debian ship v6: commands are convert/identify, not magick (probed 2026-12-16)."
         ]
       },
       "alternatives": [
@@ -8122,7 +8122,7 @@
         "lint findings",
         "HTML report"
       ],
-      "install": "cargo add animsmith-core (CLI install unverified)",
+      "install": "cargo install animsmith",
       "usage": "let doc = animsmith_fbx::load(path)?;",
       "url": "https://github.com/mmannerm/animsmith",
       "license": "Check repo (not verified)",
