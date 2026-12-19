@@ -17,11 +17,15 @@ TTS, STT, audio decoding, editing, synthesis.
 | FunDSP (`fundsp`) | DSP graph code → audio samples, .wav | library |
 | hound (`hound`) | .wav / samples → samples / .wav | library |
 | Howler.js (`howler`) | audio files/URLs → browser playback | library, browser |
+| Kitten TTS (0.8 lightweight) (`kitten-tts`) | text, voice name (Bella/Jasper/Luna/Bruno/Rosie/Hugo/Kiki/Leo) → .wav speech 24 kHz | library |
+| Kokoro-82M (`kokoro-82m`) | text, voice name (e.g. af_heart), language code → .wav speech 24 kHz | library |
 | librosa (`librosa`) | .wav, .mp3 → feature arrays, plots | library |
 | OpenAI Whisper (reference) (`openai-whisper`) | audio/video file → transcript txt/srt/vtt/json | cli, library |
 | Piper (`piper`) | text, voice model → .wav speech | cli, library |
 | qwen3_tts_rs (`qwen3-tts-rs`) | text + speaker/language, reference audio (cloning) → .wav 24kHz | cli, library, api |
+| RHVoice (`rhvoice`) | text, voice name → .wav speech | cli, library |
 | rodio (`rodio`) | audio files/streams → speaker playback | library |
+| sherpa-onnx (`sherpa-onnx`) | text, TTS model tarball from the sherpa-onnx tts-models releases → .wav speech | cli, library |
 | SoX (`sox`) | .wav, .mp3 → processed audio, spectrogram PNG | cli |
 | Symphonia (`symphonia`) | audio file → PCM samples + metadata | library |
 | Tone.js (`tonejs`) | JS notes/params → WebAudio output, recorded WAV via MediaRecorder | library, browser |
@@ -69,7 +73,7 @@ Neural TTS via Microsoft Edge service: high-quality voices, subtitles, no local 
 - **Usage:** `edge-tts --text 'Hello world' --write-media hello.mp3 --write-subtitles hello.srt`
 - **Constraints:** headless yes · GPU none · network required · linux, macos, windows
   - Unofficial service client: ToS/rate limits/availability can change. Offline alternative: Piper.
-- **Alternatives:** piper
+- **Alternatives:** kokoro-82m, piper, kitten-tts
 - **Verify:** MP3 duration plausible; subtitle timings cover the audio
 - **License:** GPL-3.0 · **Docs:** https://github.com/rany2/edge-tts · checked 2026-12-16
 
@@ -83,7 +87,7 @@ Tiny formant TTS; robotic but instant, multilingual, great for tests/accessibili
 - **Install:** `apt install espeak-ng`
 - **Usage:** `espeak-ng -w out.wav 'Hello world'`
 - **Constraints:** headless yes · GPU none · network none · linux, macos, windows
-- **Alternatives:** piper
+- **Alternatives:** rhvoice, piper, kitten-tts
 - **Verify:** WAV non-silent (ffmpeg volumedetect max_volume)
 - **License:** GPL-3.0 · **Docs:** https://github.com/espeak-ng/espeak-ng · checked 2026-12-16
 
@@ -159,6 +163,43 @@ Browser audio playback library: sprites, spatial audio, format fallback.
 - **Verify:** sound loads (onload) and plays without console errors
 - **License:** MIT · **Docs:** https://howlerjs.com/ · checked 2026-12-16
 
+### Kitten TTS (0.8 lightweight) (`kitten-tts`)
+
+Tiny offline neural TTS, 8 English voices at 24 kHz: nano int8 15M params ~25 MB total, micro 40M ~41 MB, mini 80M ~80 MB; CPU only, clear and expressive for its size, no cloning in the 0.8 line.
+
+- **Reach for it when:** smallest natural-sounding offline English TTS to bundle in an app; story/app narration without cloud or GPU; few-tens-of-MB voice model for phone, Pi, or browser
+- **Interface:** library
+- **In → out:** text, voice name (Bella/Jasper/Luna/Bruno/Rosie/Hugo/Kiki/Leo) → .wav speech 24 kHz
+- **Install:** `pip install https://github.com/KittenML/KittenTTS/releases/download/0.8/kittentts-0.8.0-py3-none-any.whl`
+- **Usage:** `from kittentts import KittenTTS; m=KittenTTS('KittenML/kitten-tts-nano-0.8-int8'); audio=m.generate('Hello world', voice='Jasper')`
+- **Constraints:** headless yes · GPU none · network optional · linux, macos, windows
+  - English only in the 0.8 line; 8 fixed voices, no voice cloning, no emotion control.
+  - Sizes are model files: nano-int8 ONNX 24.4 MB + voices.npz 3.3 MB; micro 41.4 MB + 3.3 MB; mini 78.3 MB + 3.3 MB. Runtime/dependencies add more; on Android use sherpa-onnx instead of the Python package.
+  - Do not confuse with KittenTTS 2 (1.7B, ~506 MiB, cloning): different model, custom license with a revenue/funding cap. Pin the 0.8 model id explicitly; the current kittenml package defaults to KittenTTS 2.
+  - Some users report issues with the nano int8 build; test it, micro/mini are the safer quality step. Quality ceiling: clear narration, not dramatic acting or whispering.
+- **Gotchas:** pip install kittenml now installs the KittenTTS 2 flagship by default; use the 0.8 wheel or explicit 0.8 model ids for the small Apache-2.0 models.
+- **Alternatives:** kokoro-82m, piper, sherpa-onnx
+- **Verify:** WAV is 24 kHz, duration plausible for text; listen for grating/artificial tone on long passages, transcribe back to check words
+- **License:** Apache-2.0 (code and 0.8 weights); KittenTTS 2 weights are Stellon Labs Community License, not Apache · **Docs:** https://github.com/KittenML/KittenTTS · checked 2026-12-20
+
+### Kokoro-82M (`kokoro-82m`)
+
+Natural offline neural TTS, 82M params, 54 voices in 8 languages at 24 kHz; 327 MB fp32 weights, community ONNX int8 ~86-92 MB. Quality step up from Piper/Kitten nano, still CPU-feasible, no cloning.
+
+- **Reach for it when:** most natural local TTS narration without cloud; pre-generate story/audiobook voice lines on a server or PC; many preset voices and languages from one model
+- **Interface:** library
+- **In → out:** text, voice name (e.g. af_heart), language code → .wav speech 24 kHz
+- **Install:** `pip install 'kokoro>=0.9.4' soundfile (plus system espeak-ng)`
+- **Usage:** `from kokoro import KPipeline; p=KPipeline(lang_code='a'); chunks=list(p('Hello world', voice='af_heart'))`
+- **Constraints:** headless yes · GPU optional · network optional · linux, macos, windows, browser
+  - Weights download on first use (~327 MB fp32); quantized ONNX builds are ~86 MB q8f16 / ~92 MB int8 with small quality loss. Python package needs Python 3.10-3.12 and pulls PyTorch, so app bundling usually goes through ONNX/sherpa-onnx/kokoro-js instead.
+  - 54 preset voices, voice blending possible, no zero-shot cloning. Language code must match the voice prefix.
+  - Heavier per sentence than Piper/Kitten; on weak phone CPUs synthesis can fall behind real time, pre-generating audio avoids that entirely.
+- **Gotchas:** espeak-ng system package is required for English out-of-dictionary words and several languages; missing it fails at runtime, not install.
+- **Alternatives:** kitten-tts, piper, sherpa-onnx, edge-tts
+- **Verify:** 24 kHz WAV per chunk, concatenated duration plausible; listen across a long passage for prosody, transcribe back to check words
+- **License:** Apache-2.0 (code and weights; some training datasets CC BY, see model card) · **Docs:** https://github.com/hexgrad/kokoro · checked 2026-12-20
+
 ### librosa (`librosa`)
 
 Python audio analysis: spectrograms, tempo, pitch, MFCC features.
@@ -190,18 +231,21 @@ Reference Whisper STT implementation: many languages, translation, word timestam
 
 ### Piper (`piper`)
 
-Fast local neural text-to-speech; many voices, runs on CPU/Raspberry Pi.
+Fast local neural TTS (VITS/ONNX), one file per voice: x_low ~20-28 MB, medium ~63 MB, high up to ~137 MB; many languages, CPU/Raspberry Pi, flat but clear delivery.
 
-- **Reach for it when:** offline text to speech; voice lines for app/game without cloud
+- **Reach for it when:** offline text to speech in many languages; voice lines for app/game without cloud; small per-voice model to bundle or download in an app
 - **Interface:** cli, library
 - **In → out:** text, voice model → .wav speech
-- **Install:** `pip install piper-tts (plus a voice .onnx)`
-- **Usage:** `echo 'Hello.' | piper -m en_US-lessac-medium.onnx -f out.wav`
+- **Install:** `pip install piper-tts && python3 -m piper.download_voices en_US-ljspeech-medium`
+- **Usage:** `python3 -m piper -m en_US-ljspeech-medium -f out.wav -- 'Hello world'`
 - **Constraints:** headless yes · GPU none · network optional · linux, macos, windows
-  - Voice licenses vary by voice — check the voice card before shipping.
-- **Alternatives:** espeak-ng, coqui-tts
+  - Engine moved from archived rhasspy/piper (MIT) to OHF-Voice/piper1-gpl (GPL-3.0-or-later); bundling the engine in a distributed app carries GPL obligations, sherpa-onnx is the Apache-2.0 runtime route for the same voices.
+  - No blanket voice license: each voice inherits its training-data terms in its MODEL_CARD, including fine-tuning base. en_US-lessac-medium and lessac-derived voices are non-commercial research only; en_US-ljspeech-medium is public domain. Check the whole chain before shipping or redistributing a voice file.
+  - Quality tiers: x_low/low 16 kHz rougher, medium 22.05 kHz sweet spot, high larger. One voice per file, no cloning, expression is flat compared with Kokoro.
+- **Gotchas:** CLI reloads the voice every call; keep the model loaded (library/server) for many lines.
+- **Alternatives:** kitten-tts, kokoro-82m, sherpa-onnx, espeak-ng
 - **Verify:** WAV duration plausible for text length; listen or transcribe back
-- **License:** MIT (voices vary) · **Docs:** https://github.com/rhasspy/piper · checked 2026-12-16
+- **License:** GPL-3.0-or-later (engine); voices per-voice, see MODEL_CARD · **Docs:** https://github.com/OHF-Voice/piper1-gpl · checked 2026-12-20
 
 ### qwen3_tts_rs (`qwen3-tts-rs`)
 
@@ -218,6 +262,23 @@ Rust inference for Qwen3-TTS (second-state): CLI, voice cloning, OpenAI-compatib
 - **Verify:** transcribe output WAV back and compare words; speaker/language as set
 - **License:** Check repo (not verified) · **Docs:** https://docs.rs/crate/qwen3-tts-rs/latest · checked 2026-12-16
 
+### RHVoice (`rhvoice`)
+
+Non-neural statistical-parametric TTS from recorded speakers; small voices, very fast, intelligible and speaker-like but audibly synthetic. Android system TTS engine, SAPI5, Speech Dispatcher.
+
+- **Reach for it when:** tiny offline TTS without any neural model; system text-to-speech engine on Android or Linux; screen-reader style reading on weak hardware
+- **Interface:** cli, library
+- **In → out:** text, voice name → .wav speech
+- **Install:** `apt install rhvoice rhvoice-english (Android: RHVoice app from Play/F-Droid, then download a voice)`
+- **Usage:** `echo 'Hello world' | RHVoice-test -p slt -o out.wav`
+- **Constraints:** headless yes · GPU none · network none · linux, windows, android
+  - Voices are statistical models, not recordings and not neural: footprint stays small and speed is instant, naturalness is below Piper/Kitten/Kokoro. Fine for prompts and accessibility, weak for story narration.
+  - Language coverage is strongest for Russian/Ukrainian/Polish and similar; English voices exist (slt, alan) but are not the project's showcase.
+  - Voice licenses differ and some restrict commercial/product integration; verify the exact voice before bundling.
+- **Alternatives:** espeak-ng, piper, kitten-tts
+- **Verify:** WAV non-silent and intelligible at target speed/pitch; confirm the exact voice name exists (RHVoice-test -l where available)
+- **License:** LGPL-2.1-or-later library, GPL-3.0-or-later with MAGE; some voices CC BY-NC-ND, check per voice · **Docs:** https://github.com/RHVoice/RHVoice · checked 2026-12-20
+
 ### rodio (`rodio`)
 
 Rust audio playback library (cpal-based): decode and play sounds.
@@ -232,6 +293,24 @@ Rust audio playback library (cpal-based): decode and play sounds.
 - **Alternatives:** symphonia
 - **Verify:** plays on target device; decode errors surfaced, not silent
 - **License:** MIT OR Apache-2.0 · **Docs:** https://github.com/RustAudio/rodio · checked 2026-12-16
+
+### sherpa-onnx (`sherpa-onnx`)
+
+Offline speech runtime (C++/ONNX, no Python needed) for TTS and STT on Android/iOS/desktop/embedded; runs Piper/VITS, Kokoro, KittenTTS and Matcha voices from its model zoo.
+
+- **Reach for it when:** bundle offline TTS inside an Android or native app; run Piper/Kokoro/Kitten voices without Python or GPL engine code; offline speech-to-text and text-to-speech in one runtime
+- **Interface:** cli, library
+- **In → out:** text, TTS model tarball from the sherpa-onnx tts-models releases → .wav speech
+- **Install:** `pip install sherpa-onnx soundfile (plus a model tarball from github.com/k2-fsa/sherpa-onnx releases, tag tts-models)`
+- **Usage:** `./sherpa-onnx-offline-tts --vits-model=./vits-piper-en_US-amy-low/en_US-amy-low.onnx --vits-tokens=./vits-piper-en_US-amy-low/tokens.txt --vits-data-dir=./vits-piper-en_US-amy-low/espeak-ng-data --output-filename=./generated.wav 'Hello world'`
+- **Constraints:** headless yes · GPU optional · network optional · linux, macos, windows, android, ios
+  - Runtime only: model files are separate downloads and each carries its own license (Piper voice MODEL_CARD terms still apply).
+  - This is the practical Android route for small natural voices: Kitten nano ~25 MB, Piper low/medium ~63 MB, Kokoro int8 ~90 MB class, plus native runtime size.
+  - API and model packaging move fast between versions; pin the runtime version and the exact model tarball.
+- **Gotchas:** Model tarball layout differs per family (vits/kokoro/kitten/matcha); use the config example on that model's sherpa-onnx samples page, not another family's.
+- **Alternatives:** piper, kitten-tts, kokoro-82m
+- **Verify:** generated.wav non-silent, sample rate matches the model config, duration plausible; on device, measure synthesis time vs audio length (real-time factor) on the weakest target phone
+- **License:** Apache-2.0 (runtime; each model keeps its own license) · **Docs:** https://github.com/k2-fsa/sherpa-onnx · checked 2026-12-20
 
 ### SoX (`sox`)
 
